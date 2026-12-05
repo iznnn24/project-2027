@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Project 2027</title>
+<meta name="description" content="Project 2027: a 5-day home workout tracker with streaks, food tracking and a leaderboard.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#14161a;--mute:#6b7280;--line:#e5e7eb;--acc:#f97316;--acc2:#ea580c;--ok:#16a34a;--hard:#dc2626;--mid:#d97706;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d0f12;--card:#171a1f;--ink:#f3f4f6;--mute:#9ca3af;--line:#272b32;--ok:#4ade80;--hard:#f87171;--mid:#fbbf24;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d0f12;--card:#171a1f;--ink:#f3f4f6;--mute:#9ca3af;--line:#272b32;--ok:#4ade80;--hard:#f87171;--mid:#fbbf24;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding:16px 16px 90px}
+h1,h2,h3{margin:0}h2{font-size:18px}h3{font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.mute{color:var(--mute);font-size:13px}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:12px;padding:12px 18px;font:600 15px inherit;font-family:inherit;cursor:pointer;width:100%}
+.btn:hover{background:var(--acc2)}.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+input{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;margin:4px 0 12px}
+label{font-size:13px;color:var(--mute)}
+.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}
+.hero{text-align:center;padding:60px 0 20px}.logo{font-size:44px}.brand{font-size:30px;font-weight:800;letter-spacing:-.5px}.brand b{color:var(--acc)}
+.err{color:var(--hard);font-size:13px;min-height:18px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.stat b{display:block;font-size:22px}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);border-radius:99px}
+.week{display:flex;gap:6px;margin-bottom:14px}
+.d{flex:1;text-align:center;padding:8px 0;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:12px;color:var(--mute)}
+.d.sel{border-color:var(--acc);color:var(--ink);font-weight:700}.d .dot{display:block;height:5px;width:5px;margin:4px auto 0;border-radius:50%;background:var(--line)}
+.d.done .dot{background:var(--ok)}.d.part .dot{background:var(--mid)}
+.ex{border-top:1px solid var(--line);padding:14px 0}.ex:first-of-type{border-top:0}
+.exh{display:flex;align-items:center;gap:10px}.exh .nm{flex:1;font-weight:600}
+.play{width:36px;height:36px;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:14px;flex:none}
+.plan{color:var(--mute);font-size:13px}
+.sets{display:flex;gap:8px;margin:10px 0 8px;flex-wrap:wrap}
+.set{width:42px;height:42px;border-radius:12px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:600 14px inherit;cursor:pointer}
+.set.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.rate{display:flex;gap:6px}.rate button{flex:1;padding:7px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
+.rate button.easy.on{background:var(--ok);color:#fff;border-color:var(--ok)}.rate button.ok.on{background:var(--mid);color:#fff;border-color:var(--mid)}.rate button.hard.on{background:var(--hard);color:#fff;border-color:var(--hard)}
+.tip{background:var(--bg);border-left:3px solid var(--hard);border-radius:8px;padding:8px 12px;margin-top:8px;font-size:13px}
+.tip ul{margin:4px 0 0;padding-left:18px}
+.cmp{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:13px;align-items:center}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;background:var(--bg);border:1px solid var(--line)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));z-index:5}
+nav button{flex:1;background:none;border:0;color:var(--mute);font:600 12px inherit;padding:6px;cursor:pointer}nav button.on{color:var(--acc)}
+nav span{display:block;font-size:20px}
+textarea{width:100%;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px;font:inherit;min-height:60px}
+ul.r{padding-left:18px;margin:8px 0 0}ul.r li{margin-bottom:6px}
+.lbr{display:grid;grid-template-columns:30px 1fr 50px 60px 60px;gap:6px;padding:10px 0;border-top:1px solid var(--line);align-items:center;font-size:14px}.lbr.me{font-weight:700;color:var(--acc)}.lbh{font-size:11px;color:var(--mute);border-top:0}.lbr span:nth-child(n+3){text-align:right}
+.fi{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px solid var(--line)}.x{background:none;border:0;color:var(--mute);cursor:pointer;font-size:16px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+// ---------- storage (falls back to memory if blocked) ----------
+var mem={};
+function ld(k,def){try{var v=localStorage.getItem(k);return v?JSON.parse(v):def}catch(e){return k in mem?mem[k]:def}}
+function sv(k,v){mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+
+// ---------- plan ----------
+// [id, name, sets, reps, unit, perSide]
+var E={
+ inc:['inc','Incline pushups',2,10,'reps',0],knee:['knee','Knee pushups',2,3,'reps',0],plank:['plank','Plank',2,20,'sec',0],
+ bug:['bug','Dead bugs',2,10,'reps',0],bird:['bird','Bird dogs',2,8,'reps',1],sq:['sq','Squats',3,8,'reps',0],
+ glute:['glute','Glute bridges',3,15,'reps',0],lunge:['lunge','Reverse lunges',2,8,'reps',1],donk:['donk','Donkey kicks',2,10,'reps',1],
+ jj:['jj','Jumping jacks',2,30,'sec',0],mc:['mc','Mountain climbers',2,20,'sec',0],march:['march','Marching in place',2,30,'sec',0],
+ reach:['reach','Squat to reach',2,10,'reps',0],side:['side','Side plank',2,10,'sec',1],kr:['kr','Knee raises',2,10,'reps',0],
+ heel:['heel','Heel taps',2,12,'reps',0],blr:['blr','Bent-knee leg raises',2,10,'reps',0]};
+var P=function(){return Array.prototype.map.call(arguments,function(k){return E[k]})};
+var DAYS=[
+ {n:'Monday',t:'Upper body + core',ex:P('inc','knee','plank','bug','bird','sq')},
+ {n:'Tuesday',t:'Lower body + glutes',ex:P('sq','glute','lunge','donk')},
+ {n:'Wednesday',t:'Recovery',ex:[],note:'Rest day. Optional leisurely walking.'},
+ {n:'Thursday',t:'Upper body + core',ex:P('inc','knee','plank','side','kr','heel','sq')},
+ {n:'Friday',t:'Lower body + glutes + core',ex:P('sq','glute','donk','bird','blr')},
+ {n:'Saturday',t:'Cardio + HIIT',ex:P('jj','mc','march','reach'),note:'Keep this session moderate. No need to push to exhaustion.'},
+ {n:'Sunday',t:'Full rest',ex:[],note:'Full rest. Eat well, hydrate and sleep.'}];
+var YT={inc:'incline push ups for beginners form',knee:'knee push ups proper form',plank:'how to do a plank properly',bug:'dead bug exercise tutorial',bird:'bird dog exercise form',sq:'bodyweight squat proper form',glute:'glute bridge exercise form',lunge:'reverse lunge proper form',donk:'donkey kicks exercise form',jj:'jumping jacks proper form',mc:'mountain climbers proper form',march:'marching in place exercise',reach:'squat to reach exercise',side:'side plank for beginners',kr:'standing knee raises exercise',heel:'heel taps ab exercise',blr:'bent knee leg raises lying'};
+var TIPS={
+ inc:['Raise the surface height (a higher counter or wall) to make it easier, then lower it gradually over weeks.','Slow the lowering phase to 3 seconds and stop 1–2 reps before form breaks.','Keep elbows ~45° from your body and squeeze glutes so hips don’t sag.'],
+ knee:['Do them slowly (3 seconds down) to build strength faster than fast reps.','Add 1 rep per week rather than jumping up quickly.','Rest a full 90 seconds between sets.'],
+ plank:['Drop to your knees for the same time, or shorten to 10–15 sec and build by 5 sec weekly.','Squeeze glutes and brace abs as if bracing for a light punch.','Keep forearms under shoulders and look at the floor.'],
+ bug:['Move only the arms first, then only the legs, then combine.','Keep your lower back pressed into the floor; shrink the range if it lifts.','Exhale as you extend and go slow.'],
+ bird:['Lift just the arm or just the leg until balance improves.','Pad your knees and widen your stance slightly.','Move slowly and pause 2 seconds at the top.'],
+ sq:['Squat to a chair or box and lightly tap it for confidence and depth.','Hold a counter for balance, or reduce the depth for now.','Spread the weekly squats across the day if they’re tiring. 100/week is a target, not a quota.','Push knees out over your toes and keep heels planted.'],
+ glute:['Place feet closer to your glutes and squeeze at the top for 1 second.','Do fewer reps with better squeeze, then add reps weekly.','Stop if you feel it in your lower back; tuck the pelvis slightly.'],
+ lunge:['Hold a wall or chair for balance and take a shorter step back.','Use a smaller range of motion and deepen it over time.','Slow down; step back softly and push through the front heel.'],
+ donk:['Keep the movement small and controlled; avoid arching your back.','Rest on forearms to take pressure off wrists.','Pause for a second at the top of each rep.'],
+ jj:['Switch to low-impact step-out jacks (no jump).','Shorten work time to 20 sec and build up.','Rest the full 60–90 sec; keep it moderate.'],
+ mc:['Slow them down or hands on a counter (incline) to reduce load.','Drop to 10–15 sec and add 5 sec weekly.','Reset breathing between sets; quality over speed.'],
+ march:['Slow the tempo and swing arms gently.','Use 20 sec for now and extend week by week.','Stay tall; breathe steadily through the nose and mouth.'],
+ reach:['Reduce squat depth and reach up slowly.','Hold a counter with one hand for balance.','Do 6–8 reps and build up.'],
+ side:['Drop to your bottom knee, keeping hips stacked.','Start with 5 sec holds and add 2–3 sec a week.','Press the floor away to stay long through the shoulder.'],
+ kr:['Lift knees lower and go slower; hold a wall for balance.','Do fewer reps and exhale as the knee rises.','Keep your torso tall; don’t lean back.'],
+ heel:['Keep your lower back flat and move slowly side to side.','Bend knees more to take pressure off the core.','Do fewer taps with perfect control.'],
+ blr:['Keep knees more bent and lift less far.','Move one leg at a time.','Press the lower back to the floor; stop the rep when it arches.']};
+var UP={inc:'Add 2 reps or lower the incline slightly next week.',knee:'Add 1 rep per set, or try 1 incline set on a lower surface.',plank:'Add 5 seconds.',sq:'Slow the lowering to 3 seconds, or add a 1-second pause at the bottom.'};
+var ymd=function(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function weekDate(i){var t=new Date(),dow=(t.getDay()+6)%7,d=new Date(t.getFullYear(),t.getMonth(),t.getDate()-dow+i);return d}
+function ytUrl(id){return 'https://www.youtube.com/results?search_query='+encodeURIComponent(YT[id])}
+function planTxt(e){var s=e[2]+' × '+e[3]+(e[4]==='sec'?' sec':'')+(e[5]?' per side':'');if(e[0]==='sq')s='3 × 8 + 1';return s}
+function sqDone(L){var s=(L.ex.sq&&L.ex.sq.s)||0;return s?s*8+(s===3?1:0):0}
+
+// ---------- state ----------
+var user=ld('p27_user',null),logs=ld('p27_logs',{}),view='today',sel=(new Date().getDay()+6)%7,err='';
+function getLog(i){var k=ymd(weekDate(i));if(!logs[k])logs[k]={ex:{},note:''};return logs[k]}
+function dayStats(i){var d=DAYS[i],L=logs[ymd(weekDate(i))],tot=0,dn=0;d.ex.forEach(function(e){tot+=e[2];dn+=Math.min(e[2],(L&&L.ex[e[0]]&&L.ex[e[0]].s)||0)});return{tot:tot,dn:dn,pct:tot?Math.round(dn/tot*100):0}}
+function weekSquats(){var n=0;for(var i=0;i<7;i++){var L=logs[ymd(weekDate(i))];if(L&&DAYS[i].ex.some(function(e){return e[0]==='sq'}))n+=sqDone(L)}return n}
+function save(){sv('p27_logs',logs)}
+var TRAIN=[0,1,3,4,5],foods={},pend=[],lbSort='s',lb=[],lbStatus='connecting',lastPush='',foodMsg='';
+var MET={inc:3.8,knee:3.5,plank:3,bug:3,bird:2.5,sq:5,glute:3.5,lunge:4,donk:3,jj:8,mc:8,march:3.5,reach:4.5,side:3,kr:3.5,heel:3,blr:3};
+function burnFor(L,i){var w=(user&&user.weight)||70,k=0,any=false;DAYS[i].ex.forEach(function(e){var r=L.ex[e[0]],s=r?Math.min(e[2],r.s||0):0;if(!s)return;any=true;var per=(e[4]==='sec'?e[3]:e[3]*3)*(e[5]?2:1);k+=MET[e[0]]*w*(per*s)/3600+2*w*(75*s)/3600});if(any)k+=3.5*w*300/3600;return Math.round(k)}
+function dIdx(key){return (new Date(key+'T00:00:00').getDay()+6)%7}
+function burnDay(key){var L=logs[key];return L?burnFor(L,dIdx(key)):0}
+function foodTotal(key){return (foods[key]||[]).reduce(function(a,x){return a+x.k},0)}
+function streakInfo(){var t=new Date(),run=0,best=0;for(var i=400;i>=0;i--){var d=new Date(t.getFullYear(),t.getMonth(),t.getDate()-i),idx=(d.getDay()+6)%7;if(!DAYS[idx].ex.length)continue;var L=logs[ymd(d)],act=!!L&&DAYS[idx].ex.some(function(e){return L.ex[e[0]]&&L.ex[e[0]].s>0});if(act){run++;if(run>best)best=run}else if(i>0)run=0}return{cur:run,best:best}}
+function myStats(){var s=streakInfo(),e=0,b=0;for(var i=0;i<7;i++){var k=ymd(weekDate(i));e+=foodTotal(k);b+=burnDay(k)}return{streak:s.cur,best:s.best,eaten:e,burned:b}}
+var FOODS='egg|eggs:72:1 large egg:50;omelette|omelet:154:2-egg omelette:120;bread|toast:80:1 slice:30;rice:205:1 cup cooked:158;jollof|fried rice:300:1 cup:180;pasta|spaghetti|macaroni:220:1 cup cooked:140;indomie|instant noodle|noodles:380:1 pack:85;oats|oatmeal|porridge:150:1 cup cooked:234;cereal|cornflakes:150:1 bowl:40;chicken breast:165:100 g:100;chicken|drumstick:250:1 piece:100;beef|steak|meat:250:100 g:100;salmon:208:100 g:100;fish|tilapia|catfish:130:1 fillet:100;tuna:120:1 can:100;sausage:150:1 link:50;bacon:45:1 slice:12;beans:230:1 cup:170;lentils:230:1 cup:200;yam:160:1 slice:140;potato:160:1 medium:170;sweet potato:115:1 medium:130;fries|chips:365:1 medium serving:115;plantain:180:1 medium:130;banana:105:1 medium:118;apple:95:1 medium:182;orange:62:1 medium:131;mango:100:1 cup:165;grapes:100:1 cup:150;watermelon:46:1 cup:152;pineapple:82:1 cup:165;avocado:240:1 avocado:150;salad:80:1 bowl:150;vegetable|veggie|broccoli|spinach|carrot|cabbage:45:1 cup:150;milk:120:1 cup:244;yogurt|yoghurt:100:1 cup:170;cheese:110:1 slice:28;butter:100:1 tbsp:14;peanut butter:190:2 tbsp:32;peanuts|nuts|almonds:165:1 handful:28;protein shake|whey:130:1 scoop:30;pizza:285:1 slice:107;burger|hamburger:350:1 burger:150;sandwich:300:1 sandwich:150;shawarma:550:1 wrap:300;meat pie:300:1 pie:130;doughnut|donut:250:1 doughnut:70;cake:350:1 slice:90;cookie|biscuit:70:1 cookie:20;chocolate:230:1 bar:45;ice cream:140:1 scoop:70;potato chips|crisps:150:1 small bag:28;soda|coke|cola|fanta|sprite:140:1 can:355;juice:110:1 cup:248;beer:150:1 bottle:355;coffee:5:1 cup:240;tea:2:1 cup:240;latte:190:1 medium:360;sugar:16:1 tsp:4;honey:64:1 tbsp:21;oil:120:1 tbsp:14;moi moi:150:1 wrap:100;akara:80:1 piece:40;garri|eba:360:1 wrap:200;fufu|pounded yam|amala:300:1 wrap:200;egusi|soup|stew:200:1 bowl:250;chapati|tortilla|wrap:150:1 piece:45;smoothie:200:1 glass:300'.split(';').map(function(s){var p=s.split(':');return{a:p[0].split('|'),k:+p[1],s:p[2],g:+p[3]}});
+var WN={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,half:.5,couple:2};
+function findFood(t){var best=null,bl=0;FOODS.forEach(function(f){f.a.forEach(function(a){if(a.length>bl&&t.indexOf(a)>-1){best=f;bl=a.length}})});return best}
+function fmt(q){return Math.round(q*100)/100}
+function parseFood(txt){var ok=[],bad=[];txt.toLowerCase().split(/,|;|\n|\+|&|\band\b|\bwith\b/).forEach(function(p){p=p.trim();if(!p)return;var f=findFood(p);if(!f){bad.push(p);return}var q=1,m;if(m=p.match(/(\d+(?:\.\d+)?)\s*(?:g|gm|grams?|ml)\b/))q=+m[1]/f.g;else if(m=p.match(/(\d+)\s*\/\s*(\d+)/))q=m[1]/m[2];else if(m=p.match(/(\d+(?:\.\d+)?)/))q=+m[1];else p.split(/\s+/).forEach(function(w){if(WN[w]!==undefined)q=WN[w]});q=Math.min(q,30);ok.push({n:f.a[0].charAt(0).toUpperCase()+f.a[0].slice(1)+' ('+fmt(q)+' × '+f.s+')',k:Math.round(f.k*q)})});return{ok:ok,bad:bad}}
+function saveFood(){sv('p27_food_'+uk(),foods);cloudPush()}
+function addFood(){var t=document.getElementById('ft').value,r=parseFood(t),k=ymd(new Date());if(!t.trim())return;foods[k]=(foods[k]||[]).concat(r.ok);pend=pend.concat(r.bad);foodMsg=r.ok.length?'Added '+r.ok.length+' item'+(r.ok.length>1?'s':'')+' · '+r.ok.reduce(function(a,x){return a+x.k},0)+' kcal':'';saveFood();render()}
+function addPend(i){var v=+document.getElementById('pk'+i).value;if(!(v>=0)||document.getElementById('pk'+i).value==='')return;var k=ymd(new Date());foods[k]=(foods[k]||[]).concat([{n:pend[i].charAt(0).toUpperCase()+pend[i].slice(1),k:Math.round(v)}]);pend.splice(i,1);saveFood();render()}
+function rmFood(i){var k=ymd(new Date());foods[k].splice(i,1);saveFood();render()}
+function vFood(){var k=ymd(new Date()),list=foods[k]||[],tot=foodTotal(k),h='<div class="stats"><div class="stat"><b>'+tot+'</b><span class="mute">kcal eaten</span></div><div class="stat"><b>'+burnDay(k)+'</b><span class="mute">kcal burned</span></div><div class="stat"><b>🔥 '+streakInfo().cur+'</b><span class="mute">day streak</span></div></div>';
+ h+='<div class="card"><h3>What did you eat?</h3><p class="mute">Type it naturally, separated by commas. Add amounts like “2”, “half”, or “200g”.</p><textarea id="ft" placeholder="2 eggs, 1 cup rice, banana, 200g chicken breast"></textarea><div style="height:10px"></div><button class="btn" onclick="addFood()">Calculate &amp; add</button>'+(foodMsg?'<p class="mute">'+esc(foodMsg)+'</p>':'')+'</div>';
+ if(pend.length)h+='<div class="card"><h3>Not in my food list</h3><p class="mute">Enter the calories yourself for these.</p>'+pend.map(function(p,i){return '<div class="row" style="margin-top:8px"><span>'+esc(p)+'</span><input id="pk'+i+'" type="number" placeholder="kcal" style="margin:0"><button class="btn" style="flex:none;width:70px;padding:10px" onclick="addPend('+i+')">Add</button></div>'}).join('')+'</div>';
+ h+='<div class="card"><h3>Today’s food</h3>'+(list.length?list.map(function(x,i){return '<div class="fi"><span>'+esc(x.n)+'</span><span><b>'+x.k+'</b> kcal <button class="x" onclick="rmFood('+i+')">✕</button></span></div>'}).join(''):'<p class="mute">Nothing logged yet.</p>')+'<p class="mute" style="margin-bottom:0">Calories are rough estimates. Burned calories are estimated from your weight and the sets you log. Eat regular balanced meals; this is for awareness, not restriction.</p></div>';
+ foodMsg='';return h}
+function lbRows(){var wk=ymd(weekDate(0)),me=myStats(),seen=false,rows=lb.map(function(x){if(x.you){seen=true;return{you:1,n:user.username,s:me.streak,e:me.eaten,b:me.burned}}var c=x.week===wk;return{n:x.name||'?',s:x.streak||0,e:c?x.eaten||0:0,b:c?x.burned||0:0}});if(!seen)rows.push({you:1,n:user.username,s:me.streak,e:me.eaten,b:me.burned});rows.sort(function(a,b){return b[lbSort]-a[lbSort]});return rows}
+function vBoard(){var rows=lbRows(),st={connecting:'Connecting…',live:'Live · shared with everyone using Project 2027',local:'Couldn’t load the shared board right now'}[lbStatus],joined=isLinked()&&idToken,h='<div class="card"><h3>🏆 Leaderboard</h3><p class="mute">'+st+'. Streak is all-time; calories are this week (Mon–Sun).</p>'+(joined?'':'<p class="mute"><b>Link your Google account in the Profile tab to appear on the board.</b></p>')+'<div class="rate">'+[['s','🔥 Streak'],['b','Burned'],['e','Eaten']].map(function(t){return '<button class="ok '+(lbSort===t[0]?'on':'')+'" onclick="lbSort=\''+t[0]+'\';render()">'+t[1]+'</button>'}).join('')+'</div><div class="lbr lbh"><span>#</span><span>Name</span><span>Streak</span><span>Eaten</span><span>Burned</span></div>';rows.forEach(function(r,i){h+='<div class="lbr '+(r.you?'me':'')+'"><span>'+(['🥇','🥈','🥉'][i]||i+1)+'</span><span>'+esc(r.n)+(r.you?' (you)':'')+'</span><span>'+r.s+'🔥</span><span>'+r.e+'</span><span>'+r.b+'</span></div>'});return h+'<p class="mute" style="margin-bottom:0">Only your username, streak and weekly calories are shown. Stats are self-reported by each user. A streak counts every training day where you log at least one set; rest days never break it.</p></div>'}
+function refreshBoard(){api('board').then(function(r){lb=r.entries||[];lbStatus='live';if(view==='board')render()}).catch(function(){lbStatus='local';if(view==='board')render()})}
+function pushMe(){if(!isLinked()||!idToken||!user.username)return;var m=myStats(),d={name:user.username,streak:m.streak,eaten:m.eaten,burned:m.burned,week:ymd(weekDate(0))},s=JSON.stringify(d);if(s===lastPush)return;lastPush=s;api('board',{method:'PUT',body:s}).catch(function(){})}
+function initLB(){refreshBoard();fetch('/api/config').then(function(r){return r.json()}).then(function(c){CID=c.clientId||'';initGIS()}).catch(function(){})}
+function navHtml(){var t=[['today','🏋️','Workout'],['food','🍽️','Food'],['board','🏆','Board'],['progress','📊','Progress'],['profile','👤','Profile']];return '<nav>'+t.map(function(x){return '<button class="'+(view===x[0]?'on':'')+'" onclick="go(\''+x[0]+'\')"><span>'+x[1]+'</span>'+x[2]+'</button>'}).join('')+'</nav>'}
+
+// ---------- views ----------
+var app=document.getElementById('app');
+function render(){
+ if(!user||!user.username){return renderSetup()}
+ if(!user.username){return renderSetup()}
+ var h='<div class="top"><div><div class="mute">Project 2027</div><h2>Hey, '+esc(user.username)+' 🗿</h2></div><span><span class="pill">🔥 '+streakInfo().cur+'</span> <span class="pill">'+DAYS[(new Date().getDay()+6)%7].n+'</span></span></div>';
+ h+= view==='today'?vToday():view==='food'?vFood():view==='board'?vBoard():view==='progress'?vProgress():vProfile();
+ h+=navHtml();
+ app.innerHTML=h;pushMe();drawBtn();
+}
+function go(v){view=v;if(v==='board')refreshBoard();render();window.scrollTo(0,0)}
+var authErr='',syncMsg='',cpT=null,confirmReset=false,CID='',idToken='',gisReady=false;
+function uk(){return (user&&user.email)||'guest'}
+function isLinked(){return !!(user&&user.email&&user.linked)}
+function setAuthErr(m){authErr=m;var e=document.getElementById('ae');if(e)e.textContent=m}
+function api(path,o){o=o||{};var h={'content-type':'application/json'};if(idToken)h.authorization='Bearer '+idToken;return fetch('/api/'+path,{method:o.method||'GET',headers:h,body:o.body}).then(function(r){if(r.status===401){idToken='';throw{code:401}}if(!r.ok)throw{code:r.status};return r.json()})}
+function decodeJwt(t){try{return JSON.parse(decodeURIComponent(escape(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))))}catch(e){return null}}
+function loadGIS(cb){if(window.google&&google.accounts&&google.accounts.id)return cb();var s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=cb;s.onerror=function(){setAuthErr('Couldn’t load Google sign-in.')};document.head.appendChild(s)}
+function initGIS(){if(!CID)return;loadGIS(function(){google.accounts.id.initialize({client_id:CID,callback:onCred,auto_select:true,cancel_on_tap_outside:false});gisReady=true;drawBtn();if(isLinked()&&!idToken)google.accounts.id.prompt()})}
+function drawBtn(){var e=document.getElementById('gb');if(e&&gisReady){e.innerHTML='';google.accounts.id.renderButton(e,{theme:'outline',size:'large',text:'continue_with',width:280})}}
+function rerender(){if(!user||!user.username)renderSetup();else render()}
+function cloudCard(){return CID?'<div id="gb" style="display:flex;justify-content:center;margin:12px 0"></div><div class="err" id="ae">'+esc(authErr)+'</div>':'<p class="mute">Google sign-in isn’t configured on this site yet.</p>'}
+function onCred(r){idToken=r.credential;var p=decodeJwt(idToken)||{},em=(p.email||'').toLowerCase();
+ if(!/@(gmail|googlemail)\.com$/.test(em)){idToken='';setAuthErr('Please use a Gmail account.');return}
+ if(isLinked()&&user.email===em){authErr='';syncMsg='Signed in';cloudPush(true);refreshBoard();pushMe();if(view==='profile')render();return}
+ afterSignIn(em)}
+function afterSignIn(em){var restore=!user||!user.username;
+ api('progress').then(function(r){var data=r&&r.data;
+  if(restore&&!data){authErr='No saved progress found for this Google account. Set up a profile first, then link it from the Profile tab.';return rerender()}
+  if(restore){user=Object.assign({},data.profile);logs=data.logs||{};foods=data.foods||{}}
+  else if(data){Object.keys(data.logs||{}).forEach(function(k){if(!logs[k])logs[k]=data.logs[k]});Object.keys(data.foods||{}).forEach(function(k){if(!foods[k])foods[k]=data.foods[k]})}
+  user.email=em;user.linked=true;authErr='';lastPush='';sv('p27_logs_'+em,logs);sv('p27_food_'+em,foods);persistUser();cloudPush(true);refreshBoard();pushMe();view='profile';render()
+ }).catch(function(){setAuthErr('Couldn’t reach cloud storage. Try again.')})}
+function cloudPush(now){if(!isLinked()||!user.username)return;if(!idToken){syncMsg='Sign in with Google again to resume syncing.';return}clearTimeout(cpT);cpT=setTimeout(function(){syncMsg='Saving…';api('progress',{method:'PUT',body:JSON.stringify({profile:{username:user.username,age:user.age||0,weight:user.weight||0,height:user.height||0,email:user.email},logs:logs,foods:foods})}).then(function(){syncMsg='Saved to cloud at '+new Date().toLocaleTimeString()}).catch(function(e){syncMsg=e&&e.code===401?'Session expired. Sign in with Google again to resume syncing.':'Cloud save failed (progress is still safe in this browser)'}).then(function(){if(view==='profile')render()})},now?0:2000)}
+function unlink(){user.linked=false;persistUser();render()}
+function deleteCloud(){if(!idToken){syncMsg='Sign in with Google first to delete cloud data.';return render()}Promise.all([api('progress',{method:'DELETE'}),api('board',{method:'DELETE'})]).then(function(){user.linked=false;lastPush='';syncMsg='';persistUser();refreshBoard();render()}).catch(function(){syncMsg='Couldn’t delete cloud data. Try again.';render()})}
+function resetProfile(){if(!isLinked()&&!confirmReset){confirmReset=true;return render()}confirmReset=false;if(!isLinked()){sv('p27_logs_guest',{});sv('p27_food_guest',{});sv('p27_logs',{})}logs={};foods={};lastPush='';idToken='';try{google.accounts.id.disableAutoSelect()}catch(e){}user=null;sv('p27_user',null);renderSetup()}
+function profileFields(u){u=u||{};return '<label>Username</label><input id="un" maxlength="20" placeholder="e.g. IronNga" value="'+esc(u.username||'').replace(/"/g,'&quot;')+'"><div class="row"><div><label>Age</label><input id="ag" type="number" min="10" max="99" value="'+(u.age||'')+'"></div><div><label>Weight (kg)</label><input id="wt" type="number" min="20" max="300" step="0.1" value="'+(u.weight||'')+'"></div><div><label>Height (cm)</label><input id="ht" type="number" min="100" max="250" value="'+(u.height||'')+'"></div></div><div class="err" id="er"></div>'}
+function renderSetup(){
+ app.innerHTML='<div class="hero" style="padding-top:30px"><div class="logo">🗿</div><div class="brand">PROJECT <b>2027</b></div><p class="mute">No account needed. Progress is saved in this browser.</p></div><div class="card"><h3>Set up your profile</h3>'+profileFields(null)+'<button class="btn" onclick="setup()">Start training</button></div><div class="card"><h3>Already linked a Google account?</h3><p class="mute">Sign in to restore your saved progress.</p>'+cloudCard()+'</div>';drawBtn();
+}
+function setup(){
+ var v=function(i){return document.getElementById(i).value.trim()},u=v('un'),a=+v('ag'),w=+v('wt'),h=+v('ht');
+ if(u.length<2||!a||!w||!h){document.getElementById('er').textContent='Please fill in every field.';return}
+ user=user||{};user.username=u;user.age=a;user.weight=w;user.height=h;persistUser();view='today';render();
+}
+function persistUser(){sv('p27_user',user);var all=ld('p27_accounts',{});all[uk()]=user;sv('p27_accounts',all);cloudPush()}
+function vToday(){
+ var sq=weekSquats(),h='<div class="stats"><div class="stat"><b>'+sq+'/100</b><span class="mute">squats</span></div><div class="stat"><b>'+TRAIN.filter(function(i){return dayStats(i).pct===100}).length+'/5</b><span class="mute">days done</span></div><div class="stat"><b>'+Math.round(TRAIN.reduce(function(a,i){return a+dayStats(i).pct},0)/5)+'%</b><span class="mute">week</span></div></div>';
+ h+='<div class="week">'+DAYS.map(function(d,i){var s=dayStats(i);return '<div class="d '+(i===sel?'sel ':'')+(s.tot&&s.pct===100?'done':s.pct>0?'part':'')+'" onclick="sel='+i+';render()">'+d.n.slice(0,3)+'<span class="dot"></span></div>'}).join('')+'</div>';
+ var d=DAYS[sel],L=getLog(sel);
+ h+='<div class="card"><div class="mute">'+d.n+' · '+ymd(weekDate(sel))+'</div><h2>'+d.t+'</h2>'+(d.note?'<p class="mute">'+d.note+'</p>':'');
+ if(!d.ex.length){h+='<p>No workout today. Recovery is part of the plan. 💤</p></div>';return h}
+ d.ex.forEach(function(e){
+  var r=L.ex[e[0]]||{s:0,r:''},btns='';
+  for(var k=1;k<=e[2];k++)btns+='<button class="set '+(r.s>=k?'on':'')+'" onclick="setS(\''+e[0]+'\','+k+')">'+k+'</button>';
+  h+='<div class="ex"><div class="exh"><div class="nm">'+e[1]+'<div class="plan">'+planTxt(e)+'</div></div><a class="play" href="'+ytUrl(e[0])+'" target="_blank" rel="noopener" title="Watch how to do '+e[1]+'">▶</a></div><div class="sets">'+btns+'</div><div class="rate">'+['easy','ok','hard'].map(function(x){return '<button class="'+x+' '+(r.r===x?'on':'')+'" onclick="rate(\''+e[0]+'\',\''+x+'\')">'+({easy:'Easy',ok:'Just right',hard:'Hard'})[x]+'</button>'}).join('')+'</div>';
+  if(r.r==='hard')h+=tipBox(e);
+  h+='</div>';
+ });
+ h+='<div class="mute" style="margin-top:6px">Tap each set you finished. Rest 60–90 sec between sets.</div></div>';
+ h+=compare(d,L);
+ h+='<div class="card"><h3>Notes</h3><textarea oninput="note(this.value)" placeholder="How did it feel?">'+esc(L.note||'')+'</textarea></div>';
+ return h;
+}
+function tipBox(e){return '<div class="tip"><b>Making '+e[1].toLowerCase()+' easier:</b><ul>'+TIPS[e[0]].map(function(t){return '<li>'+t+'</li>'}).join('')+'</ul></div>'}
+function compare(d,L){
+ var s=dayStats(sel),h='<div class="card"><h3>Plan vs done</h3><div class="bar" style="margin:10px 0"><i style="width:'+s.pct+'%"></i></div><p style="margin:0 0 10px"><b>'+s.pct+'%</b> of planned sets completed ('+s.dn+'/'+s.tot+')</p><div class="cmp">';
+ d.ex.forEach(function(e){var n=Math.min(e[2],(L.ex[e[0]]&&L.ex[e[0]].s)||0);h+='<span>'+e[1]+'</span><span class="pill" style="color:'+(n===e[2]?'var(--ok)':n?'var(--mid)':'var(--mute)')+'">'+n+'/'+e[2]+' sets</span>'});
+ h+='</div>';
+ if(d.ex.some(function(e){return e[0]==='sq'}))h+='<p class="mute">Squats today: '+sqDone(L)+' of 25 planned.</p>';
+ var missed=d.ex.filter(function(e){return ((L.ex[e[0]]&&L.ex[e[0]].s)||0)<e[2]}),hard=d.ex.filter(function(e){return L.ex[e[0]]&&L.ex[e[0]].r==='hard'});
+ if(s.pct===100&&!hard.length)h+='<p>✅ Full session done. Nicely done! If it all felt easy, see Progress for how to level up.</p>';
+ else if(s.pct===100)h+='<p>✅ Session complete, with some tough spots. See the tips above for the hard ones.</p>';
+ else if(s.pct>0)h+='<p>You did '+s.pct+'% today. That still counts. '+(missed.length?'Skipped: '+missed.map(function(e){return e[1]}).join(', ')+'. You don’t have to make up missed work; just pick up with the next session.':'')+'</p>';
+ return h+'</div>';
+}
+function setS(id,k){var L=getLog(sel),r=L.ex[id]||(L.ex[id]={s:0,r:''});r.s=r.s===k?k-1:k;save();render()}
+function rate(id,x){var L=getLog(sel),r=L.ex[id]||(L.ex[id]={s:0,r:''});r.r=r.r===x?'':x;save();render()}
+function note(v){getLog(sel).note=v;save()}
+function vProgress(){
+ var h='',hardMap={},easyMap={},sessions=0,sets=0,planned=0;
+ Object.keys(logs).sort().forEach(function(k){var L=logs[k],dt=new Date(k+'T00:00:00'),i=(dt.getDay()+6)%7,d=DAYS[i];if(!d.ex.length)return;var any=false;d.ex.forEach(function(e){var r=L.ex[e[0]];planned+=e[2];if(r){sets+=Math.min(e[2],r.s||0);if(r.s)any=true;if(r.r==='hard')hardMap[e[0]]=(hardMap[e[0]]||0)+1;if(r.r==='easy'&&r.s>=e[2])easyMap[e[0]]=(easyMap[e[0]]||0)+1}});if(any)sessions++});
+ h+='<div class="stats"><div class="stat"><b>'+sessions+'</b><span class="mute">sessions</span></div><div class="stat"><b>'+sets+'</b><span class="mute">sets done</span></div><div class="stat"><b>'+(planned?Math.round(sets/planned*100):0)+'%</b><span class="mute">of logged plan</span></div></div>';
+ h+='<div class="card"><h3>This week’s squats</h3><div class="bar" style="margin:10px 0"><i style="width:'+Math.min(100,weekSquats())+'%"></i></div><p class="mute" style="margin:0">'+weekSquats()+' of 100 · a target, not a compulsory quota.</p></div>';
+ h+='<div class="card"><h3>Week by week</h3><div class="cmp" style="margin-top:8px">'+TRAIN.map(function(i){var d=DAYS[i],s=dayStats(i);return '<span>'+d.n+' · '+d.t+'</span><span class="pill">'+s.pct+'%</span>'}).join('')+'</div></div>';
+ var hk=Object.keys(hardMap).sort(function(a,b){return hardMap[b]-hardMap[a]});
+ h+='<div class="card"><h3>Your toughest exercises</h3>';
+ if(!hk.length)h+='<p class="mute">Mark exercises as “Hard” while logging and personalised strategies will appear here.</p>';
+ hk.forEach(function(id){var e=E[id];h+='<div class="tip"><b>'+e[1]+'</b> <span class="mute">(marked hard '+hardMap[id]+'×)</span><ul>'+TIPS[id].slice(0,3).map(function(t){return '<li>'+t+'</li>'}).join('')+'</ul></div>'});
+ h+='</div>';
+ var ek=Object.keys(easyMap).filter(function(k){return easyMap[k]>=2});
+ h+='<div class="card"><h3>Ready to level up?</h3>';
+ if(!ek.length)h+='<p class="mute">Finish all sets and rate an exercise “Easy” twice, then it shows up here with a progression.</p>';
+ ek.forEach(function(id){h+='<p><b>'+E[id][1]+'</b>: '+(UP[id]||'Add 1–2 reps (or 5 sec) per set next week.')+'</p>'});
+ return h+'</div>';
+}
+function vProfile(){
+ var rules=['Warm up for 5 minutes.','Rest around 60–90 seconds between sets.','Keep pushups controlled; don’t force reps beyond your current ability.','Use a sturdy, stationary surface for incline pushups.','Eat regular balanced meals, hydrate and sleep adequately.','Take extra recovery days whenever needed. You don’t have to make up missed workouts.'];
+ var cloud=isLinked()?'<div class="card"><h3>☁️ Google account linked</h3><p class="mute">'+esc(user.email)+' · your progress is stored permanently and syncs automatically. You’re on the leaderboard.</p>'+(idToken?'':'<p class="mute"><b>Sign in again to resume syncing:</b></p>'+cloudCard())+'<p class="mute">'+esc(syncMsg||'Ready')+'</p><div class="row"><button class="btn" onclick="cloudPush(true);syncMsg=\'Saving…\';render()">Sync now</button><button class="btn ghost" onclick="unlink()">Unlink</button></div><div style="height:8px"></div><button class="btn ghost" onclick="deleteCloud()">Delete my cloud data &amp; leave leaderboard</button></div>'
+ :'<div class="card"><h3>Link Google account (optional)</h3><p class="mute">Right now your progress lives only in this browser and is lost if you clear site data. Link a Gmail account to store it permanently, restore it on any device, and join the leaderboard.</p>'+cloudCard()+'</div>';
+ return '<div class="card"><h3>Profile</h3>'+profileFields(user)+'<button class="btn" onclick="setup()">Save changes</button></div>'+cloud
+ +'<div class="card"><h3>Training rules</h3><ul class="r">'+rules.map(function(r){return '<li>'+r+'</li>'}).join('')+'</ul><p class="mute">Stronger. Fitter. Faster. More capable. No body-shaming, no crash diets, no punishment workouts.</p></div><button class="btn ghost" onclick="resetProfile()">'+(isLinked()?'Switch profile (keeps your saved progress)':confirmReset?'Tap again to erase this browser’s progress':'Reset profile on this browser')+'</button>';
+}
+function logout(){resetProfile()}
+// persist logs per account
+var _save=save;save=function(){_save();if(user){sv('p27_logs_'+uk(),logs);cloudPush()}};
+if(user){logs=ld('p27_logs_'+uk(),logs);foods=ld('p27_food_'+uk(),{})}initLB();
+render();
+</script>
+</body>
+</html>
